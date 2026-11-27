@@ -10,7 +10,8 @@ Python library shared by feed-catalog, timetable-sites and crimes. See
   whenever the same zip would give a different document.
 - **Memory**: `scan` keeps a count per stop and, per trip, only its agency and
   its interned stop pattern for the fingerprints. Keep it that way; run it
-  under `pool.run_all` with a cap.
+  under `pool.run_all` with a cap, in a process started with
+  `ARROW_DEFAULT_MEMORY_POOL=system` (mimalloc's arena counts against the cap).
 - **Tests** run against no services: `respx` for HTTP, fixture zips built in
   `tests/conftest.py`.
 - **Commits**: Conventional Commits, enforced by the `commit-msg` hook. Never
