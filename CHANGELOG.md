@@ -1,3 +1,14 @@
+## v0.9.0 (2026-12-08)
+
+### BREAKING CHANGE
+
+- `gtfs_zone_feed_fetch.localities` is replaced by
+`gtfs_zone_feed_fetch.divisions`, and the extra is renamed `divisions`.
+
+### Feat
+
+- place tags from Overture divisions
+
 ## v0.8.1 (2026-11-25)
 
 ### Fix
