@@ -1,0 +1,45 @@
+publiccodeYmlVersion: "0.4"
+
+name: GTFS.zone Feed Fetch
+url: "https://github.com/gtfs-zone/gtfs-zone-feed-fetch"
+
+platforms:
+  - linux
+
+categories:
+  - data-collection
+
+developmentStatus: beta
+
+softwareType: "library"
+
+description:
+  en:
+    shortDescription: >
+      Shared Python library for fetching GTFS schedules and reading their facts.
+    longDescription: >
+      GTFS.zone Feed Fetch is the library the gtfs.zone pipelines share: one
+      conditional fetch per schedule, a content-addressed schedule store with
+      an index keyed by normalized URL, and the facts every consumer reads
+      from a GTFS zip (feed_info, service range, agencies, counts, languages
+      and place tags) in one streaming pass, plus per-agency stop
+      fingerprints to compare feeds.
+    features:
+      - Conditional GTFS fetch streamed to disk and hashed
+      - Content-addressed schedule store and URL index
+      - Feed facts from a GTFS zip in one streaming pass
+      - Per-agency fingerprints and containment between feeds
+
+legal:
+  license: AGPL-3.0-or-later
+
+maintenance:
+  type: community
+  contacts:
+    - name: Max Katz-Christy
+      email: maxkatzchristy@gmail.com
+
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - en
