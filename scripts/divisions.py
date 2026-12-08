@@ -1,14 +1,14 @@
-"""Write the locality file `gtfs_zone_feed_fetch.localities` reads, from an
-Overture Maps release's `division_area` parquet (local files or S3).
+"""Write the division file `gtfs_zone_feed_fetch.divisions` reads, from an
+Overture Maps release's divisions theme (local files or S3).
 
-    uv run --extra localities scripts/localities.py [release] localities.parquet
+    uv run --extra divisions scripts/divisions.py [release] divisions.parquet
 
 The release defaults to the latest one.
 """
 
 import sys
 
-from gtfs_zone_feed_fetch.localities import (
+from gtfs_zone_feed_fetch.divisions import (
     build,
     latest_overture_release,
     overture_source,
@@ -19,7 +19,7 @@ def main(*args: str) -> None:
     *release, out = args
     release = release[0] if release else latest_overture_release()
     rows = build(overture_source(release), out)
-    print(f"{rows} localities from {release} in {out}")
+    print(f"{rows} divisions from {release} in {out}")
 
 
 if __name__ == "__main__":

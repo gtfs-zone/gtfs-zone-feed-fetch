@@ -1,8 +1,12 @@
 import hashlib
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
+import shapely
 from conftest import fixture_files, fixture_zip, make_zip
 
+from gtfs_zone_feed_fetch.divisions import BOUNDS, FIELDS, Division, Divisions
 from gtfs_zone_feed_fetch.facts import scan
 from gtfs_zone_feed_fetch.reader import MissingFiles
 
@@ -44,6 +48,7 @@ def test_scan(scanned):
     assert facts["location"]["bbox"] == [-73.6, 42.0, -73.0, 42.6]
     assert facts["location"]["stations"] == 7
     assert facts["placeTags"]["countries"] == ["United States"]
+    assert "divisions" not in facts
     assert facts["place"] == {
         "countryCode": "US",
         "country": "United States",
@@ -167,3 +172,31 @@ def test_cleaned_hash_sees_every_table(scanned):
 
     empty_shapes = scanned(make_zip(files | {"shapes.txt": "shape_id\n"}))
     assert empty_shapes["cleanedHash"] == base
+
+
+def test_scan_with_divisions(tmp_path):
+    massachusetts = Division("ma", "region", "Massachusetts", "", "US", "US-MA", "us")
+    shape = shapely.box(-73.25, 42.15, -72.95, 42.45)
+    pq.write_table(
+        pa.table(
+            {
+                **{f: [getattr(massachusetts, f) or None] for f in FIELDS},
+                **dict(zip(BOUNDS, ([v] for v in shape.bounds), strict=True)),
+                "geometry": [shapely.to_wkb(shape)],
+            }
+        ),
+        tmp_path / "d.parquet",
+    )
+    path = tmp_path / "feed.zip"
+    path.write_bytes(fixture_zip("branching"))
+    facts = scan(path, Divisions(tmp_path / "d.parquet"))
+    [tag] = facts["divisions"]
+    assert {k: v for k, v in tag.items() if k != "stopTimes"} == {
+        "id": "ma",
+        "kind": "region",
+        "name": "Massachusetts",
+        "country": "US",
+        "region": "US-MA",
+        "parent": "us",
+    }
+    assert tag["stopTimes"] > 0

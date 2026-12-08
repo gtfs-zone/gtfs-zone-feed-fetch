@@ -7,8 +7,10 @@ and weighted by its stop times. From that pass:
   feed; otherwise a country with that share does; otherwise nothing does.
 - `feed_location`: the stations' bbox, stop-time weighted center and count.
 - `place_tags`: every country and region the stations are in and, given
-  `Localities`, the `MUNICIPALITIES` localities with the most stop times, for
+  `Divisions`, the `MUNICIPALITIES` localities with the most stop times, for
   search.
+- `division_tags`: given `Divisions`, every division the stations are in,
+  by stop times.
 """
 
 from collections import Counter
@@ -17,7 +19,7 @@ from dataclasses import dataclass
 
 import reverse_geocode
 
-from gtfs_zone_feed_fetch.localities import Localities, Locality
+from gtfs_zone_feed_fetch.divisions import KINDS, Division, Divisions
 from gtfs_zone_feed_fetch.reader import Stop
 
 SHARE = 0.8
@@ -47,8 +49,8 @@ class Located:
     region: str
     country: str
     country_code: str
-    # The localities the station is in; empty when none were looked up.
-    localities: tuple[Locality, ...] = ()
+    # The divisions the station is in; empty when none were looked up.
+    divisions: tuple[Division, ...] = ()
 
 
 def station_weights(
@@ -72,15 +74,15 @@ def station_weights(
 
 
 def locate(
-    weights: Mapping[tuple[float, float], int], localities: Localities | None = None
+    weights: Mapping[tuple[float, float], int], divisions: Divisions | None = None
 ) -> list[Located]:
     """Every located station with stop times, reverse-geocoded, from
-    `station_weights`, with the localities it is in when `localities` is given."""
+    `station_weights`, with the divisions it is in when `divisions` is given."""
     points = list(weights)
     if not points:
         return []
     found = reverse_geocode.search(points)
-    within = localities.containing(points) if localities else [()] * len(points)
+    within = divisions.containing(points) if divisions else [()] * len(points)
     return [
         Located(
             lat=lat,
@@ -89,7 +91,7 @@ def locate(
             region=place.get("state", ""),
             country=place["country"],
             country_code=place["country_code"],
-            localities=inside,
+            divisions=inside,
         )
         for (lat, lon), place, inside in zip(points, found, within, strict=True)
     ]
@@ -159,16 +161,17 @@ def ranked(weights: Counter[str]) -> list[str]:
 def place_tags(stations: list[Located]) -> dict[str, list[str]]:
     """The countries and regions the stations are in, each by stop times, most
     first, and the names of the `MUNICIPALITIES` localities with the most stop
-    times, each name then its English name, when localities were looked up."""
+    times, each name then its English name, when divisions were looked up."""
     countries: Counter[str] = Counter()
     regions: Counter[str] = Counter()
-    localities: Counter[Locality] = Counter()
+    localities: Counter[Division] = Counter()
     for s in stations:
         countries[s.country] += s.weight
         if s.region:
             regions[s.region] += s.weight
-        for locality in s.localities:
-            localities[locality] += s.weight
+        for division in s.divisions:
+            if division.kind == "locality":
+                localities[division] += s.weight
     tags = {"countries": ranked(countries), "regions": ranked(regions)}
     if localities:
         top = sorted(localities.items(), key=lambda i: (-i[1], i[0].name))
@@ -180,6 +183,36 @@ def place_tags(stations: list[Located]) -> dict[str, list[str]]:
         )
         tags["municipalities"] = list(dict.fromkeys(names))
     return tags
+
+
+def division_tags(stations: list[Located]) -> list[dict[str, str | int]]:
+    """Every division the stations are in, by stop times, most first, then by
+    kind (largest first) and id. Each has its id, kind, names, country and
+    region codes, parent id and stop times; empty fields are left out."""
+    weights: Counter[Division] = Counter()
+    for s in stations:
+        for division in s.divisions:
+            weights[division] += s.weight
+    ranked = sorted(
+        weights.items(), key=lambda i: (-i[1], KINDS.index(i[0].kind), i[0].id)
+    )
+    return [
+        {
+            key: value
+            for key, value in (
+                ("id", d.id),
+                ("kind", d.kind),
+                ("name", d.name),
+                ("nameEn", d.name_en),
+                ("country", d.country),
+                ("region", d.region),
+                ("parent", d.parent),
+                ("stopTimes", n),
+            )
+            if value
+        }
+        for d, n in ranked
+    ]
 
 
 def place_label(

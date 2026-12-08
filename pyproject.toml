@@ -24,7 +24,7 @@ dev = [
 ]
 
 [project.optional-dependencies]
-localities = [
+divisions = [
     "duckdb>=2.0.1",
 ]
 

@@ -271,7 +271,7 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-localities = [
+divisions = [
     { name = "duckdb" },
 ]
 
@@ -288,14 +288,14 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "babel", specifier = ">=2.16" },
-    { name = "duckdb", marker = "extra == 'localities'", specifier = ">=2.0.1" },
+    { name = "duckdb", marker = "extra == 'divisions'", specifier = ">=2.0.1" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pyarrow", specifier = ">=18" },
     { name = "reverse-geocode", specifier = ">=1.6.6" },
     { name = "shapely", specifier = ">=2.0" },
 ]
-provides-extras = ["localities"]
+provides-extras = ["divisions"]
 
 [package.metadata.requires-dev]
 dev = [
