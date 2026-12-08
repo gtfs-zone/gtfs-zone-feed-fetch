@@ -19,9 +19,9 @@ reads from it.
   in and the edges between consecutive cells, from `scan_archive` (or with
   the facts from `scan_fingerprinted`), as a parquet file, and `containment`
   of one agency's edges in another's.
-- `localities`: the Overture localities containing each station, from a file
-  written by `build` (the `localities` extra, or `scripts/localities.py`),
-  for the municipality place tags.
+- `divisions`: the Overture countries, dependencies, regions, counties and
+  localities containing each station, from a file written by `build` (the
+  `divisions` extra, or `scripts/divisions.py`), for the place tags.
 - `pool`: run a function over many items in memory-capped worker processes.
 
 ```toml

@@ -15,11 +15,12 @@ from pathlib import Path
 from typing import Any
 
 from gtfs_zone_feed_fetch.cleaned import Cleaned
+from gtfs_zone_feed_fetch.divisions import Divisions
 from gtfs_zone_feed_fetch.fingerprint import FeedFingerprint, Fingerprinter
 from gtfs_zone_feed_fetch.languages import FeedLanguages, feed_languages
-from gtfs_zone_feed_fetch.localities import Localities
 from gtfs_zone_feed_fetch.places import (
     Located,
+    division_tags,
     feed_location,
     feed_place,
     locate,
@@ -44,8 +45,8 @@ from gtfs_zone_feed_fetch.service import service_range
 
 # Bumped when `scan` or `feed_facts` would give a different document for the
 # same zip, so stored facts are computed again. 4: municipality tags when
-# `scan` is given localities.
-FACTS_VERSION = 4
+# `scan` is given localities. 5: `divisions` when `scan` is given divisions.
+FACTS_VERSION = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +122,8 @@ def feed_facts(
     if location := feed_location(stations):
         facts["location"] = location
         facts["placeTags"] = place_tags(stations)
+        if tags := division_tags(stations):
+            facts["divisions"] = tags
     if place := feed_place(stations):
         facts["place"] = {
             "countryCode": place.country_code,
@@ -131,7 +134,7 @@ def feed_facts(
 
 
 def scan_archive(
-    archive: Archive, localities: Localities | None = None
+    archive: Archive, divisions: Divisions | None = None
 ) -> tuple[Summary, list[Located], FeedFingerprint]:
     """The summary, located stations and agency fingerprints of every route,
     trip and stop time, reading stop_times once."""
@@ -171,6 +174,9 @@ def scan_archive(
         )
     )
     fingerprint = prints.finish()
+    # Its per-trip state is done with; the heap it frees serves `locate`, which
+    # runs near a capped worker's address space limit on the largest feeds.
+    del prints
     feed_info = read_feed_info(archive)
     start, end = service_range(
         read_calendars(archive, service_ids),
@@ -196,26 +202,28 @@ def scan_archive(
         end=end,
         languages=languages,
     )
-    stations = locate(station_weights(stops, stop_times), localities)
+    weights = station_weights(stops, stop_times)
+    del stops, stop_times
+    stations = locate(weights, divisions)
     return summary, stations, fingerprint
 
 
-def scan(path: Path, localities: Localities | None = None) -> dict[str, Any]:
+def scan(path: Path, divisions: Divisions | None = None) -> dict[str, Any]:
     """The facts of the whole zip at `path`, with its cleaned hash, and with
-    municipality tags when `localities` is given. Raises MissingFiles, or the
-    error of a member that cannot be read."""
-    return scan_fingerprinted(path, localities)[0]
+    municipality and division tags when `divisions` is given. Raises
+    MissingFiles, or the error of a member that cannot be read."""
+    return scan_fingerprinted(path, divisions)[0]
 
 
 def scan_fingerprinted(
-    path: Path, localities: Localities | None = None
+    path: Path, divisions: Divisions | None = None
 ) -> tuple[dict[str, Any], FeedFingerprint]:
     """`scan`'s facts and the zip's agency fingerprints, from the same pass."""
     with path.open("rb") as handle:
         size, sha256 = zip_digest(handle)
         with open_zip(handle) as raw:
             archive = Archive(raw, Cleaned())
-            summary, stations, fingerprint = scan_archive(archive, localities)
+            summary, stations, fingerprint = scan_archive(archive, divisions)
             cleaned_hash = archive.cleaned_hash()
     facts = feed_facts(size, sha256, summary, False, stations, cleaned_hash)
     return facts, fingerprint
