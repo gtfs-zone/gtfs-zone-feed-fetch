@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.9.1](https://github.com/gtfs-zone/gtfs-zone-feed-fetch/compare/v0.9.0...v0.9.1) (2026-12-22)
+
+
+### Documentation
+
+* describe sign-off and the release PR ([0450270](https://github.com/gtfs-zone/gtfs-zone-feed-fetch/commit/04502708840b59231cba52d3e7579d2e015f52cf))
+
+
+### Build System
+
+* pin the Python the images run ([d72c0ce](https://github.com/gtfs-zone/gtfs-zone-feed-fetch/commit/d72c0cea126a690df3c596cd84c32ee7ec6e0925))
+
+
+### CI Improvements
+
+* call the shared check and security workflows ([cdaecd0](https://github.com/gtfs-zone/gtfs-zone-feed-fetch/commit/cdaecd0deb9e3444f9319e5f02beb7cfc6240346))
+* follow the shared OpenRail-compatible practices ([825a397](https://github.com/gtfs-zone/gtfs-zone-feed-fetch/commit/825a3973999bc646eb502368c20cb1907649081c))
+* release with release-please ([14c9f18](https://github.com/gtfs-zone/gtfs-zone-feed-fetch/commit/14c9f1836bf7c9ccac8dafc8b244cc59584f42f2))
+
 ## v0.9.0 (2026-12-08)
 
 ### BREAKING CHANGE
