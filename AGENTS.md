@@ -13,6 +13,8 @@ Python library shared by feed-catalog, timetable-sites and crimes. See
   under `pool.run_all` with a cap.
 - **Tests** run against no services: `respx` for HTTP, fixture zips built in
   `tests/conftest.py`.
-- **Commits**: Conventional Commits, enforced by the `commit-msg` hook. Never
-  add Co-Authored-By trailers. Release with `cz bump` on main.
+- **Commits**: Conventional Commits, enforced by the `commit-msg` hook, and
+  signed off (`git commit -s`). Never add Co-Authored-By trailers.
+- **Releases**: release-please keeps a release PR open on `main`; merging it
+  tags the release.
 - **Logging**: module loggers are named `log`, never `logger`.

@@ -33,12 +33,19 @@ This project uses [Conventional Commits](https://www.conventionalcommits.org/), 
 
 Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Add `!` after the type or `BREAKING CHANGE:` in the body for a major bump.
 
+### Sign-off
+
+Every commit is signed off (`git commit -s`), certifying the [Developer Certificate of Origin](https://developercertificate.org/) as in other OpenRail Association projects. To sign off commits already on a branch, run `git rebase --signoff main`.
+
 ## Development Workflow
 
 1. Create a feature branch from `main`
 2. Make your changes
-3. Commit with a conventional message
+3. Commit with `git commit -s` and a conventional message (see [Sign-off](#sign-off))
 4. Push your branch and create a pull request
+5. After merge to `main`, merge the release PR when ready to release
+
+CI installs the Python and uv versions in `.mise.toml`. Run `mise install` ([mise](https://mise.jdx.dev/)) to get the same ones.
 
 ## Git Hooks
 
@@ -54,11 +61,8 @@ prek install
 
 ## Releases
 
-On `main`:
+Releases are made with [release-please](https://github.com/googleapis/release-please). On every push to `main` it opens or updates a release PR that bumps the version in `pyproject.toml`, `uv.lock` and `.release-please-manifest.json` from the Conventional Commits since the last release, and adds them to `CHANGELOG.md`. While the version is `0.x`, a breaking change bumps the minor version.
 
-```bash
-cz bump
-git push --follow-tags origin main
-```
+Merging the release PR tags the release (`v0.9.0`) and creates the GitHub release.
 
 Consumers pin the `v*` tag in their `[tool.uv.sources]`; bump it there to pick up a release.
