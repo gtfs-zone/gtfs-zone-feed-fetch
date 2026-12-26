@@ -14,4 +14,4 @@ permissions:
 
 jobs:
   security:
-    uses: gtfs-zone/.github/.github/workflows/ci-security.yml@cc6b12bf37d37c64264ec1b7030148af71fb7394 # main
+    uses: gtfs-zone/.github/.github/workflows/ci-security.yml@b1725f94a057482004b7071815d1b0404829af07 # main
